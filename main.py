@@ -103,7 +103,7 @@ def apply_results(results):
 
 
 class Api:
-    window = None
+    _window = None
 
     def state(self):
         status = sync_excel()
@@ -120,7 +120,7 @@ class Api:
         }
 
     def choose_excel(self):
-        res = self.window.create_file_dialog(webview.OPEN_DIALOG, file_types=("Excel files (*.xlsx)",))
+        res = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("Excel files (*.xlsx)",))
         if not res:
             return None
         path = res[0] if isinstance(res, (list, tuple)) else res
@@ -166,7 +166,7 @@ class Api:
 
     def export_excel(self):
         import openpyxl
-        res = self.window.create_file_dialog(webview.SAVE_DIALOG, save_filename="spelling-progress.xlsx")
+        res = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename="spelling-progress.xlsx")
         if not res:
             return False
         path = res[0] if isinstance(res, (list, tuple)) else res
@@ -179,42 +179,105 @@ class Api:
         return True
 
 
-def self_install():
-    """When the downloaded exe is run, copy it to the user's programs folder and add shortcuts."""
-    if not getattr(sys, "frozen", False):
-        return
-    progs = os.path.join(os.environ["LOCALAPPDATA"], "Programs")
-    target_dir = os.path.join(progs, APP)
-    target = os.path.join(target_dir, APP + ".exe")
-    if os.path.normcase(sys.executable) == os.path.normcase(target):
-        return
-    os.makedirs(target_dir, exist_ok=True)
-    shutil.copy2(sys.executable, target)
-    shutil.rmtree(os.path.join(progs, OLD_APP), ignore_errors=True)
-    # paths are passed through environment variables, never spliced into the script text
-    ps = ("$s=New-Object -ComObject WScript.Shell;"
-          "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){"
-          "Remove-Item -LiteralPath (Join-Path $d 'Spelling Trainer.lnk') -ErrorAction SilentlyContinue;"
-          "$l=$s.CreateShortcut((Join-Path $d 'Ferrero.lnk'));$l.TargetPath=$env:FERRERO_EXE;$l.WorkingDirectory=$env:FERRERO_DIR;$l.Save()}")
-    env = dict(os.environ, FERRERO_EXE=target, FERRERO_DIR=target_dir)
-    PS = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-    subprocess.run([PS,  # nosec B603 - fixed script, paths via env
-                    "-NoProfile", "-NonInteractive", "-Command", ps], env=env, creationflags=0x08000000)
-    subprocess.Popen([target], cwd=target_dir)  # nosec B603 - our own installed exe
-    sys.exit(0)
+PROGS = os.path.join(os.environ.get("LOCALAPPDATA", DATA), "Programs")
+INSTALL_DIR = os.environ.get("FERRERO_INSTALL_DIR") or os.path.join(PROGS, APP)   # override only used for testing
+TARGET = os.path.join(INSTALL_DIR, APP + ".exe")
+POWERSHELL = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 
 
-def main():
-    self_install()
+def clean_env(**extra):
+    """Environment for starting the installed exe: drop PyInstaller's variables so it unpacks itself fresh."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("_PYI", "_MEI"))}
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    env.update(extra)
+    return env
+
+
+class InstallerApi:
+    _window = None
+
+    def _progress(self, pct, step):
+        self._window.evaluate_js(f"progress({pct:.1f},{json.dumps(step)})")
+
+    def install(self):
+        try:
+            os.makedirs(INSTALL_DIR, exist_ok=True)
+            size = os.path.getsize(sys.executable)
+            done, chunk = 0, 1 << 20
+            tmp = TARGET + ".new"
+            with open(sys.executable, "rb") as src, open(tmp, "wb") as dst:
+                while True:
+                    buf = src.read(chunk)
+                    if not buf:
+                        break
+                    dst.write(buf)
+                    done += len(buf)
+                    self._progress(done / size * 80, "Copying files")
+            os.replace(tmp, TARGET)
+            self._progress(85, "Creating shortcuts")
+            # paths are passed through environment variables, never spliced into the script text
+            ps = ("$s=New-Object -ComObject WScript.Shell;"
+                  "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){"
+                  "Remove-Item -LiteralPath (Join-Path $d 'Spelling Trainer.lnk') -ErrorAction SilentlyContinue;"
+                  "$l=$s.CreateShortcut((Join-Path $d 'Ferrero.lnk'));$l.TargetPath=$env:FERRERO_EXE;"
+                  "$l.WorkingDirectory=$env:FERRERO_DIR;$l.IconLocation=$env:FERRERO_EXE+',0';$l.Save()}")
+            if not os.environ.get("FERRERO_INSTALL_DIR"):
+                subprocess.run([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", ps],  # nosec B603 - fixed script
+                               env=clean_env(FERRERO_EXE=TARGET, FERRERO_DIR=INSTALL_DIR), creationflags=0x08000000, check=True)
+                shutil.rmtree(os.path.join(PROGS, OLD_APP), ignore_errors=True)
+            self._progress(100, "Done")
+            self._window.evaluate_js("done()")
+        except Exception as e:
+            log_error(e)
+            self._window.evaluate_js(f"failed({json.dumps(str(e))})")
+
+    def finish(self, launch):
+        if launch:
+            subprocess.Popen([TARGET], cwd=INSTALL_DIR, env=clean_env())  # nosec B603 - our own installed exe
+        self._window.destroy()
+
+    def close(self):
+        self._window.destroy()
+
+
+def needs_install():
+    return getattr(sys, "frozen", False) and os.path.normcase(sys.executable) != os.path.normcase(TARGET)
+
+
+def log_error(e):
+    import traceback
+    with open(os.path.join(DATA, "error.log"), "a", encoding="utf8") as f:
+        f.write(f"{date.today()} {''.join(traceback.format_exception(e))}\n")
+
+
+def run_installer():
+    api = InstallerApi()
+    api._window = webview.create_window("Install Ferrero", os.path.join(UI, "installer.html"), js_api=api,
+                                       width=460, height=520, resizable=False, frameless=True, easy_drag=False)
+    webview.start(icon=ICON)
+
+
+def run_app():
     init_db()
     with db() as c:   # finish a session that was interrupted by closing the app
         p = c.execute("SELECT json FROM pending WHERE id=1").fetchone()
     if p:
         apply_results(json.loads(p["json"]))
     api = Api()
-    api.window = webview.create_window("Ferrero", os.path.join(UI, "index.html"), js_api=api,
+    api._window = webview.create_window("Ferrero", os.path.join(UI, "index.html"), js_api=api,
                                        width=980, height=780, min_size=(560, 640))
-    webview.start(private_mode=False, storage_path=os.path.join(DATA, "web"), icon=os.path.join(UI, "goat.png"))
+    webview.start(private_mode=False, storage_path=os.path.join(DATA, "web"), icon=ICON)
+
+
+ICON = os.path.join(UI, "icon.ico")   # Windows needs .ico here
+
+
+def main():
+    try:
+        run_installer() if needs_install() or "--installer" in sys.argv else run_app()
+    except Exception as e:
+        log_error(e)
+        raise
 
 
 if __name__ == "__main__":

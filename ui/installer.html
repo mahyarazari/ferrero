@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install Ferrero</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;color:#2e3a27;background:#f5efdf;overflow:hidden;user-select:none}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.8;z-index:0}
+.b1{width:320px;height:320px;background:#c8e3a4;top:-110px;left:-90px}.b2{width:300px;height:300px;background:#f6d3bf;bottom:-120px;right:-80px}
+.bar{position:fixed;top:0;left:0;right:0;height:38px;z-index:2}
+.x{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:#6f7a63;font-size:16px;cursor:pointer}
+.x:hover{background:rgba(0,0,0,.06)}
+.card{position:absolute;inset:18px;border-radius:24px;background:rgba(255,252,242,.62);border:1px solid rgba(94,124,64,.22);
+  backdrop-filter:blur(24px);box-shadow:0 18px 44px rgba(96,120,60,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;z-index:1}
+img{width:150px;height:150px;object-fit:contain;margin-bottom:10px}
+h1{font:600 22px Georgia,serif;margin-bottom:6px}
+p{font-size:13px;color:#6f7a63;line-height:1.6;max-width:320px}
+.prog{width:280px;height:6px;border-radius:6px;background:rgba(94,124,64,.18);overflow:hidden;margin:18px 0 8px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,#9ccc65,#8fbf5a);border-radius:6px;transition:width .25s}
+.pct{font-size:12px;color:#6f7a63;min-height:16px}
+.btn{margin-top:20px;border:0;border-radius:999px;padding:10px 30px;font:600 14px "Segoe UI",sans-serif;background:#8fbf5a;color:#1f2a17;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+label{font-size:13px;color:#2e3a27;margin-top:16px;display:flex;gap:8px;align-items:center;cursor:pointer}
+input{accent-color:#8fbf5a;width:15px;height:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="bar pywebview-drag-region"><button class="x" id="close" title="Close">✕</button></div>
+<div class="card">
+  <img src="icon256.png" alt="Ferrero">
+  <section id="s1">
+    <h1>Install Ferrero</h1>
+    <p>Your offline spelling coach for IELTS Writing.<br>Installs for your user only. No internet needed.</p>
+    <button class="btn" id="next">Next</button>
+  </section>
+  <section id="s2" hidden>
+    <h1>Installing…</h1>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="pct" id="pct">0%</div>
+    <p id="step"></p>
+  </section>
+  <section id="s3" hidden>
+    <h1>All set</h1>
+    <p>Ferrero is installed. You'll find it on your Desktop and in the Start menu.</p>
+    <label><input type="checkbox" id="launch" checked> Launch Ferrero</label>
+    <button class="btn" id="finish">Finish</button>
+  </section>
+  <section id="err" hidden><h1>Something went wrong</h1><p id="errMsg"></p><button class="btn" id="retry">Try again</button></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>['s1','s2','s3','err'].forEach(s=>$(s).hidden=s!==id);
+// called from Python while files are copied
+window.progress=(pct,step)=>{$('bar').style.width=pct+'%';$('pct').textContent=Math.round(pct)+'%';$('step').textContent=step||''};
+window.done=()=>setTimeout(()=>show('s3'),350);
+window.failed=m=>{$('errMsg').textContent=m;show('err')};
+$('next').onclick=$('retry').onclick=()=>{show('s2');progress(0,'Preparing');pywebview.api.install()};
+$('finish').onclick=()=>pywebview.api.finish($('launch').checked);
+$('close').onclick=()=>pywebview.api.close();
+</script>
+</body>
+</html>

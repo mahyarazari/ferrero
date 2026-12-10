@@ -13,7 +13,7 @@ A small Windows desktop app for practising English spelling by ear: a card hides
 Fully offline. No network calls: the dictionary (WordNet + CMUdict) is bundled, speech uses only voices installed in Windows, and the page runs under a strict Content-Security-Policy. Progress is stored in SQLite at `%APPDATA%\Ferrero\spelling.db`; your Excel file is only read, never modified.
 
 ## Install
-Download `Ferrero.exe` from Releases and run it. It installs itself to `%LOCALAPPDATA%\Programs\Ferrero` and adds Desktop and Start-menu shortcuts. (The exe is unsigned, so SmartScreen may ask: *More info → Run anyway*.)
+Download `Ferrero.exe` from Releases and run it. A small installer (Next → progress → Finish) copies it to `%LOCALAPPDATA%\Programs\Ferrero` and adds Desktop and Start-menu shortcuts. (The exe is unsigned, so SmartScreen may ask: *More info → Run anyway*.)
 
 ## Build from source
 ```
