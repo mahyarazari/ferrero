@@ -57,6 +57,7 @@ header{display:flex;gap:4px;padding:5px;border-radius:16px}
 .prog{height:4px;background:var(--line);border-radius:3px;margin-top:20px;overflow:hidden}.prog div{height:100%;background:var(--acc);width:0;transition:width .4s}
 .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:380px;color:var(--mut);font-size:15px;line-height:1.7}
 @font-face{font-family:FerreroScript;src:url(fonts/Pacifico-Regular.ttf) format("truetype")}
+.corner{position:fixed;left:18px;bottom:14px;width:110px;height:110px;object-fit:contain;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(74,38,20,.18))}
 .brand{display:flex;align-items:center;gap:8px}.brand img{width:46px;height:46px;object-fit:contain}
 .wordmark{font:32px/1.3 FerreroScript,"Segoe Script",cursive;color:#f7ebd3;-webkit-text-stroke:5px #6b3a22;paint-order:stroke fill;
   text-shadow:0 3px 0 #4a2614,0 6px 10px rgba(74,38,20,.25);padding:0 6px}
@@ -75,10 +76,10 @@ kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <button class="theme" id="theme" title="Light / dark">◐</button>
 
-<div class="brand"><img src="goat.png" alt=""><span class="wordmark">Ferrero</span></div>
+<img class="corner" src="logo.png" alt="Ferrero">
 <header class="glass" id="tabs">
   <button class="tab" data-m="mine">My words</button>
-  <button class="tab" data-m="general">General · 1000</button>
+  <button class="tab" data-m="general">General · 2000</button>
   <button class="tab" data-m="review">Review</button>
 </header>
 <div class="row"><label class="count glass">Words <input id="count" type="number" min="1" max="500" value="20"></label></div>
@@ -109,6 +110,8 @@ kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5
 
 <script>
 const $=id=>document.getElementById(id);
+let W={}, mine=[], bank=[], settings={};
+let session=null;   // {mode, items:[{key, typed, ok, fixed}], i, results:[]}
 
 /* ================= what to show =================
    status of a word, from its history:
@@ -119,7 +122,7 @@ const $=id=>document.getElementById(id);
 const status=r=>r.correct+r.wrong===0?'new':r.streak===0?'wrong':'done';
 const mistakesFirst=(a,b)=>b.wrong-a.wrong;
 const N=()=>Math.max(1,+$('count').value||20);
-const generalRecs=()=>Object.values(W).filter(r=>r.src==='ielts');
+const generalRecs=()=>bank.map(k=>W[k]).filter(r=>r&&r.src==='ielts');   // list order = priority
 const mineRecs=()=>mine.map(k=>W[k]).filter(Boolean);
 // My words / General: words written wrong first (most mistakes first), then words never seen (in list order)
 function practiceSet(recs,n){
@@ -127,19 +130,20 @@ function practiceSet(recs,n){
   return [...wrong,...fresh].slice(0,n)}
 const mineSet=n=>practiceSet(mineRecs(),n);
 const generalSet=n=>practiceSet(generalRecs(),n);
-// Review: starred words; last written wrong first, then most mistakes, then the rest
-function reviewSet(n){const all=new Set([...mineRecs(),...generalRecs()]);
-  return [...all].filter(r=>r.bookmark).sort((a,b)=>((status(a)==='wrong')?0:1)-((status(b)==='wrong')?0:1)||mistakesFirst(a,b)).slice(0,n)}
+// Review: starred words stay until the user removes them (even when written correctly).
+// Order: last written wrong (most mistakes first) -> never written -> the rest (most mistakes first)
+function reviewSet(n){const rank={wrong:0,new:1,done:2};
+  return [...new Set([...mineRecs(),...generalRecs()])].filter(r=>r.bookmark).sort((a,b)=>rank[status(a)]-rank[status(b)]||mistakesFirst(a,b)).slice(0,n)}
 
 /* ================= backend ================= */
 const api=()=>window.pywebview.api;
-function load(st){W={};st.words.forEach(r=>{r.bookmark=!!r.bookmark;W[r.key]=r});mine=st.mine;
+function load(st){W={};st.words.forEach(r=>{r.bookmark=!!r.bookmark;W[r.key]=r});mine=st.mine;bank=st.bank;
   const s={ok:st.excel,missing:'Excel file not found · using backup',unreadable:'Excel file is open/locked · using backup',none:'No Excel file'};
   $('fileStatus').textContent=s[st.excelStatus]||st.excel;renderStats()}
 function renderStats(){}
 
 /* ================= session ================= */
-const MSG={mine:'<h2>All clear</h2>Every word in your Excel file has been written correctly.<br>Add new words to the <b>MyWords</b> sheet, or star words to keep them in <b>Review</b>.',general:'<h2>All clear</h2>You have written all 1000 general words correctly.',review:'<h2>Review is empty</h2>Tap ★ on any word in <b>My words</b> or <b>General</b> to add it here.'};
+const MSG={mine:'<h2>All clear</h2>Every word in your Excel file has been written correctly.<br>Add new words to the <b>MyWords</b> sheet, or star words to keep them in <b>Review</b>.',general:'<h2>All clear</h2>You have written all 2000 general words correctly.',review:'<h2>Review is empty</h2>Tap ★ on any word in <b>My words</b> or <b>General</b> to add it here.'};
 async function start(m){
   if(session)await endSession(false);
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));
@@ -243,7 +247,7 @@ $('aExport').onclick=()=>api().export_excel();
 function home(){$('game').hidden=true;$('empty').hidden=false;
   $('empty').innerHTML='<h2>Ready when you are</h2>Choose <b>My words</b>, <b>General</b> or <b>Review</b>.<div class="hint"><kbd>Enter</kbd> check · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Ctrl</kbd>+<kbd>Space</kbd> replay</div>'}
 function welcome(){$('tabs').style.visibility='hidden';$('game').hidden=true;$('empty').hidden=false;
-  $('empty').innerHTML='<img class="hero" src="logo.png" alt=""><h2>Welcome to <span class="wordmark">Ferrero</span></h2>Import the Excel file where you keep your words<br><span class="hint">Words go in column A of a sheet named <b>MyWords</b> (or the first sheet).</span><button class="btn primary" id="imp">Import Excel file</button><a class="hint" id="skip" style="cursor:pointer">Skip for now</a>';
+  $('empty').innerHTML='<img class="hero" src="logo.png" alt=""><h2>Welcome to Ferrero</h2>Import the Excel file where you keep your words<br><span class="hint">Words go in column A of a sheet named <b>MyWords</b> (or the first sheet).</span><button class="btn primary" id="imp">Import Excel file</button><a class="hint" id="skip" style="cursor:pointer">Skip for now</a>';
   $('imp').onclick=async()=>{if(await chooseExcel()){$('tabs').style.visibility='';home()}};
   $('skip').onclick=()=>{$('tabs').style.visibility='';home()}}
 

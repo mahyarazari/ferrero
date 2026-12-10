@@ -3,7 +3,7 @@
 A small Windows desktop app for practising English spelling by ear: a card hides the word (blurred), plays it with a local voice, and you type it.
 
 - **My words** — read from your own Excel file (sheet `MyWords`, column A)
-- **General · 1000** — 1000 intermediate–advanced IELTS words that are often misspelled
+- **General · 2000** — 2000 B2–C2 IELTS words with tricky spelling (see `build_bank.py`)
 - **Review** — the words *you* star ★. Remove them with one click when you're confident.
 
 In My words and General, words you wrote wrong come first, then words you haven't seen. A word you write correctly leaves the list (star it to keep practising it in Review).

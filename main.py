@@ -40,8 +40,12 @@ def init_db():
         CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
         CREATE TABLE IF NOT EXISTS pending(id INT PRIMARY KEY, json TEXT);
         """)
-        bank = open(os.path.join(UI, "ielts_words.js"), encoding="utf8").read().split("`")[1].split()
+        bank = load_bank()
         c.executemany("INSERT OR IGNORE INTO words(key,word,src) VALUES(?,?,'ielts')", [(w.lower(), w) for w in bank])
+
+
+def load_bank():
+    return open(os.path.join(UI, "ielts_words.js"), encoding="utf8").read().split("`")[1].split()
 
 
 def get_meta(k, default=None):
@@ -114,7 +118,7 @@ class Api:
         if status == "ok":
             mine = [r for r in mine if r["in_excel"]]
         return {
-            "words": rows, "mine": [r["key"] for r in mine],
+            "words": rows, "mine": [r["key"] for r in mine], "bank": [w.lower() for w in load_bank()],
             "excel": os.path.basename(get_meta("excel_path", "") or ""), "excelStatus": status,
             "settings": {k: get_meta(k) for k in ("theme", "voice", "count", "gender")},
         }
