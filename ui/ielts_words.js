@@ -1,0 +1,72 @@
+// 1000 IELTS Writing words, intermediate-advanced, spelling-prone. Order = priority.
+// First block: Cambridge Learner Corpus top errors (ielts.org), IDP common mistakes, confusables,
+// Task 1 trend language, Task 2 topic vocabulary, then advanced academic words with tricky spelling.
+window.IELTS_BANK = `
+government environment their there different believe percentage society until which nowadays definitely hierarchy entrepreneur foreign
+grateful perseverance rhythm maintenance accommodation address assess possess success occurrence principal principle than then whether
+weather affect effect advice advise practice practise lose loose necessary separate receive achieve beginning business
+committee embarrass existence independent occasionally recommend tomorrow truly unfortunately successful immediately especially argument advertisement colleague
+sincerely decision develop development disappear disappoint exaggerate fulfil guarantee knowledge neighbour noticeable opportunity parliament particularly
+persuade pollution privilege pronunciation psychology referred relevant schedule similar technology temperature therefore thorough unnecessary vehicle
+beneficial benefit consequence controversial criticism curriculum disadvantage economic efficient eliminate emission employee increase decrease fluctuate
+fluctuation significantly gradually dramatically considerably steadily slightly approximately proportion respectively whereas although though through thought
+throughout furthermore moreover nevertheless consequently however individual responsibility unemployment infrastructure globalisation accommodate achievement acknowledge acquire
+aggressive analyse analysis apparent appearance arrangement assessment assistance atmosphere attendance audience available awkward basically budget
+campaign category ceiling certain challenge changeable characteristic commitment community comparison competition competitive completely conscience conscientious
+conscious consensus considerable consistent convenience convenient criticise curiosity deceive dependent describe description desirable desperate deteriorate
+difference dilemma disastrous discipline discrimination dissatisfied distinguish economical efficiency eligible embarrassment emphasis emphasise employer encourage
+encouragement enormous environmental equipment essential exceed excellent exception excessive excitement exercise exhausted expense experience experiment
+explanation extremely facilitate familiar fascinate February foreigner fundamental further guidance harass hindrance humorous hypocrisy hypothesis
+ignorance illegal immediate immigrant immigration incidentally indispensable industrial inevitable influence influential initiative innovation intelligence interest
+interrupt irrelevant irresistible jealous judgement laboratory legitimate leisure licence lightning literature loneliness manageable manoeuvre marriage
+mathematics medieval millennium miniature mischievous misspell necessity nuisance obstacle occasion occur occurred official omission opposite
+optimistic particular pastime perceive persistent personnel phenomenon physical playwright possession possibility potential practical precede preference
+prejudice presence prestigious prevalent primitive procedure proceed profession professional programme publicly pursue quantity questionnaire queue
+receipt reference reliable religious repetition resistance ridiculous sacrifice secretary significant souvenir specifically statistics strength subtle
+succeed sufficient supersede suspicious technique tendency threshold tragedy transferred tyranny unanimous valuable vicious wholly withhold
+abundant accelerate accessible accountable accumulate accurate adequate adolescent advantageous adverse advocate affordable agriculture allocate alternative
+ambiguous amendment anticipate anxiety appropriate arbitrary aspect assumption authority automation awareness bureaucracy capacity catastrophe circumstance
+citizen coherent collaborate commerce commodity compensate comprehensive compulsory concentrate concession conflict consumption contemporary contradict contribute
+conventional cooperation corporation correspond corruption criteria crucial cultivate deforestation demographic demonstrate density deprive desire destination
+detrimental diminish discourage disposable diversity domestic dominant drastically elderly emerge emotional endangered enhance enterprise equality
+equivalent erosion establish estimate ethical evaluate evidence evolution exclusively expenditure exploit exposure facility feasible finance
+flexible foundation fossil frequency generation generous genuine graduate habitat hazardous heritage highlight hostile household humanitarian
+identical illustrate impact implement implication imply impose incentive income increasingly indicate inequality inflation inhabitant inherent
+initially injury insufficient integrate integrity interaction interpretation intervention investment isolation justify labour landscape legislation liberty
+likewise literacy livelihood luxury magnitude mainstream majority mandatory manipulate manufacture abbreviation abhorrent absorption abstinence acceleration
+acclaim accompaniment accumulation acquaintance acquiesce acquisition acquittal adherence admissible adolescents adversary affiliation aggravate aggregate allegiance
+alliance allotment ambiguity amiable analogous anomaly antagonism antibiotic antiquated apparatus appendix applause appreciation apprehensive apprentice
+approximation aptitude arbitration archaeology argumentative articulate artificial ascertain aspiration assimilate assurance asthma asymmetric attainable auxiliary
+baggage barbecue bargain belligerent benevolent bilingual bizarre bourgeois boycott brochure buoyant bureau burglary cafeteria caffeine
+calamity camouflage cancellation capitalism carcinogen caricature carriage cassette catalogue catastrophic cautious characterise chauffeur chronic circumference
+circumstantial clientele coalition coexistence cognition coincide collapsible collateral collectively colloquial colonel colossal combustion comfortable commemorate
+commendable commissioner communicable comparative compassionate compatibility compel compelling competence complacent complementary complimentary concede conceive condemn
+condescending confiscate conglomerate connoisseur conqueror conscientiously consciousness conservative consistency conspicuous constituency consumerism contagious contemptible contingency
+continuous contraception contradiction contributor convalescence convertible conveyor conviction coordinator cosmopolitan counterfeit courteous credibility crystallise cumulative
+cylinder cynical debris deceitful decentralise deficient deficit degradation deliberate delineate demolition denomination deodorant dependency deplorable
+depreciation deregulation descendant designate desperately deterrent devastating diagnosis dichotomy dietitian dignitary diligence diminution diphthong directory
+disciplinary discrepancy discriminate disgraceful disillusioned dismissal disparity dispensable disproportionate disruptive dissent dissipate distribution diversify dormitory
+dubious dysfunctional eccentric eclectic ecstasy effervescent elicit eloquent embarrassing emigrate eminent empirical encyclopaedia endorse enthusiasm
+enthusiastic entitlement entrepreneurial enumerate envisage ephemeral equilibrium equitable erroneous escalate espionage etiquette euphemism euthanasia exacerbate
+exaggeration exasperate excerpt exhaustion exhibitionist exhilarate exorbitant expedite expedition expendable explicitly exquisite extracurricular extraordinary extravagant
+exuberant fallacy fascination feasibility fictitious fiery fiscal flourish forfeit formidable forthcoming fraudulent frivolous gauge genealogy
+generalisation geographical glamorous gorgeous gratitude grievance guardian gymnasium haemorrhage harassment hereditary heterogeneous homogeneous hospitable hostility
+hygienic hypocritical hypothetical idiosyncrasy illegible illuminate illusion imaginary immensely imminent impartial impeccable imperative impoverished inadequate
+inadvertently inaugurate incompatible inconceivable inconvenience incorporate indebted indefinitely indictment indigenous indiscriminate inequity inexorable infallible infinitesimal
+inflammable ingenious ingenuity inheritance inoculate inquisitive insistent instantaneous institutional insurmountable intercede intermittent intrinsic intuition invaluable
+irreparable irreversible irrigation itinerary jeopardise jeopardy judicial kindergarten knowledgeable legislative liaise liaison lieutenant liquefy longevity
+lucrative magnificent malfeasance malicious malnutrition manufacturer marvellous meagre memento metropolitan miscellaneous mischief misdemeanour monastery monopoly
+mortality multinational municipality mutually naive narrative necessitate negligence negligible negotiable neurological neutral niece nostalgia notoriety
+notorious nourishment nutritious obedience obligatory obscene occupational omnipresent onomatopoeia oppressive ordinance overrated paradigm paraphernalia parallel
+paralyse parenthesis pavilion peculiar pejorative penicillin perceptible peremptory permissible perpetrate perpetual personalise pertinent pessimistic pharaoh
+philanthropy physician picturesque plausible pneumonia possessive posthumous preferential preliminary premise preoccupied prerequisite prescription prevalence procrastinate
+proficiency proliferation pronounce propaganda proprietor prosecute protégé provocative pseudonym publicity punctuation pursuit quarantine questionnaires quintessential
+rarefy readily realistically reassurance rebellious recipient reciprocal reconnaissance recurrence redundant reimburse relieve relinquish reminiscence remuneration
+rendezvous repertoire repetitive replenish reprehensible resilience resilient resuscitate retrieve reverence rhetoric rhetorical ricochet sabotage sacrilegious
+salary satellite satirical scenery scissors scrutiny secession segregation seize separation sheriff siege simultaneous solemn solicitor
+sovereign sovereignty spacious specimen spontaneity stationary stationery strenuous subordinate subsidise subtlety succinct superintendent supplementary susceptible
+symmetrical synonymous synthesis tariff tenacious tentative terrestrial testimony thesaurus tournament tranquillity transcend transient treacherous turbulence
+typically unanimously unconscious unequivocal unforeseen unprecedented utmost vaccine vengeance vigilant vigorous visibility vocabulary voluntary warrant
+wholesome withdrawal xenophobia yacht zealous abolish absurd accountability accreditation adaptation addictive adequately administration adversity advertising
+affordability ageing allegation allocation alternatively amenities amplify annually appraisal archive
+`.trim().split(/\s+/);

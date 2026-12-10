@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferrero</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+:root{ /* light: pistachio · cream · pastel */
+  --bg:#f5efdf;--fg:#2e3a27;--mut:#6f7a63;--line:rgba(94,124,64,.28);--glass:rgba(255,252,242,.78);--soft:#ffffffb0;--soft2:#fff;--field:#fffdf6;
+  --acc:#8fbf5a;--accSoft:rgba(143,191,90,.28);--ok:#4f9a35;--bad:#d4576e;--miss:#3f8f2a;--missBg:rgba(143,191,90,.3);--sub:#c98a1d;
+  --star:#f2b632;--b1:#c8e3a4;--b2:#f6d3bf;--b3:#e0efc8;--shadow:0 18px 44px rgba(96,120,60,.18)}
+[data-theme=dark]{ /* dark: deep navy · violet · indigo, same layout of colour as light */
+  --bg:#0d1226;--fg:#eceefe;--mut:#9aa0c7;--line:rgba(167,139,250,.28);--glass:rgba(24,29,58,.8);--soft:rgba(255,255,255,.06);--soft2:rgba(255,255,255,.12);--field:#121834;
+  --acc:#a78bfa;--accSoft:rgba(167,139,250,.24);--ok:#6ee7b7;--bad:#fb7185;--miss:#6ee7b7;--missBg:rgba(110,231,183,.18);--sub:#fbbf24;
+  --star:#fcd34d;--b1:#3b2f8f;--b2:#1e3a8a;--b3:#5b21b6;--shadow:0 18px 44px rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--fg);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 16px;overflow-x:hidden;transition:background .4s,color .4s}
+.blob{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.75;transition:background .4s}
+.b1{width:520px;height:520px;background:var(--b1);top:-160px;left:-140px}.b2{width:460px;height:460px;background:var(--b2);bottom:-170px;right:-110px}.b3{width:360px;height:360px;background:var(--b3);top:45%;left:58%}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:var(--shadow)}
+button{font-family:inherit}
+.theme{position:fixed;top:16px;right:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--fg);cursor:pointer;font-size:16px}
+header{display:flex;gap:4px;padding:5px;border-radius:16px}
+.tab{background:none;border:0;color:var(--mut);font:500 14px "Segoe UI",sans-serif;padding:9px 18px;border-radius:11px;cursor:pointer;transition:.2s}
+.tab:hover{color:var(--fg)}.tab.on{background:var(--accSoft);color:var(--fg)}
+.row{display:flex;align-items:center;gap:22px;font-size:12px;color:var(--mut)}
+.stats{display:flex;gap:22px}.stats b{display:block;font:600 19px "Segoe UI",sans-serif;color:var(--fg)}
+.count{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:12px}
+.count input{width:64px;padding:6px 8px;font:500 14px "Segoe UI",sans-serif;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--fg);outline:none}
+.stage{display:flex;align-items:center;gap:14px;width:min(700px,100%)}
+.nav{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--fg);font-size:18px;cursor:pointer;transition:.2s}
+.nav:hover:not(:disabled){background:var(--accSoft)}.nav:disabled{opacity:.3;cursor:default}
+.card{flex:1;border-radius:28px;padding:28px 32px 24px;text-align:center;position:relative;min-height:430px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+.star{background:none;border:0;cursor:pointer;font-size:34px;line-height:1;color:var(--mut);transition:transform .15s,color .15s;padding:0}
+.star:hover{transform:scale(1.12)}.star.on{color:var(--star)}
+.word{font:500 50px/1.2 Georgia,"Cambria",serif;margin:30px 0 24px;min-height:62px;filter:blur(18px);user-select:none}
+.word.show{filter:none;transition:filter .35s ease}
+.play{display:flex;justify-content:center;gap:10px}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;cursor:pointer;font:500 13px "Segoe UI",sans-serif;padding:10px 18px;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{background:var(--accSoft)}.btn.primary{background:var(--acc);border-color:transparent;color:#1f2a17}
+.btn svg{width:16px;height:16px}
+#inp{width:100%;margin-top:26px;padding:15px 18px;font:400 22px "Segoe UI",sans-serif;text-align:center;letter-spacing:.03em;border-radius:16px;border:1.5px solid var(--line);background:var(--field);color:var(--fg);outline:none;transition:.2s}
+#inp:focus{border-color:var(--acc)}#inp.ok{border-color:var(--ok)}#inp.bad{border-color:var(--bad)}#inp::placeholder{color:var(--mut)}
+.res{margin-top:16px;font-size:14px;color:var(--mut);min-height:40px}
+.r{font-weight:600;font-size:15px;margin-bottom:6px}.ok-t{color:var(--ok)}.bad-t{color:var(--bad)}
+.diff{font:500 24px ui-monospace,Consolas,monospace;letter-spacing:2px;color:var(--fg);margin:4px 0}
+.diff .m{color:var(--miss);background:var(--missBg);border-radius:4px;text-decoration:underline;text-underline-offset:4px}
+.diff .s{color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.diff .x{color:var(--bad);text-decoration:line-through;opacity:.8}
+.legend{font-size:12px}.legend span{margin:0 6px}
+.def{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left;font-size:14px;line-height:1.6;color:var(--fg)}
+.def i{color:var(--mut);font-size:12px}.def .ex{color:var(--mut);margin-top:4px}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.prog{height:4px;background:var(--line);border-radius:3px;margin-top:20px;overflow:hidden}.prog div{height:100%;background:var(--acc);width:0;transition:width .4s}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:380px;color:var(--mut);font-size:15px;line-height:1.7}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px Georgia,serif;letter-spacing:.02em}.brand img{width:40px;height:40px;object-fit:contain}
+.hero{width:150px;height:150px;object-fit:contain}
+.warn{margin-top:8px;font-size:13px;color:var(--bad);font-weight:500}
+.pron{color:var(--mut);font-family:"Segoe UI",sans-serif}
+.empty h2{font:500 30px Georgia,"Cambria",serif;color:var(--fg)}
+footer{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--mut)}
+footer a{color:var(--mut);cursor:pointer}footer a:hover{color:var(--fg)}
+select{background:transparent;color:var(--mut);border:0;font:12px "Segoe UI",sans-serif;max-width:190px;cursor:pointer}select option{background:var(--bg);color:var(--fg)}
+kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<button class="theme" id="theme" title="Light / dark">◐</button>
+
+<div class="brand"><img src="goat.png" alt="">Ferrero</div>
+<header class="glass" id="tabs">
+  <button class="tab" data-m="mine">My words</button>
+  <button class="tab" data-m="general">General · 1000</button>
+  <button class="tab" data-m="review">Review</button>
+</header>
+<div class="row"><label class="count glass">Words <input id="count" type="number" min="1" max="500" value="20"></label></div>
+
+<div class="stage">
+  <button class="nav" id="prev" title="Previous (←)" hidden>‹</button>
+  <main class="card glass">
+    <div id="game" hidden>
+      <div class="top"><span id="src"></span><button class="star" id="star" title="Bookmark">☆</button></div>
+      <div class="word" id="word"></div>
+      <div class="play">
+        <button class="btn" id="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Listen</button>
+        <button class="btn" id="slow">Slow</button>
+      </div>
+      <input id="inp" lang="en" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type what you hear">
+      <div class="warn" id="warn" hidden>Your keyboard is in Persian — switch to English (Alt+Shift / Win+Space).</div>
+      <div class="res" id="res"></div>
+      <div class="prog"><div id="pbar"></div></div>
+    </div>
+    <div class="empty" id="empty"></div>
+  </main>
+  <button class="nav" id="next" title="Next (→)" hidden>›</button>
+</div>
+
+<footer>
+  <span id="fileStatus"></span> · <a id="aOpen">Change Excel file</a> · <a id="aExport">Export progress</a> · <select id="gender" title="Voice"><option value="female">Female voice</option><option value="male">Male voice</option></select> <select id="voice" title="Voice"></select>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const MASTER=3;
+let W={}, mine=[], settings={};
+let session=null;   // {mode, items:[{key, typed, ok, fixed}], i, results:[]}
+
+/* ================= scoring ================= */
+// importance rises with mistakes and own words, falls 25% per correct answer;
+// once mastered (3+ correct in a row) it drops sharply. A bookmark adds a bonus that fades with each correct answer.
+function score(r){
+  let s=(8+r.wrong*4+(r.src==='mine'?2:0))*Math.pow(.75,r.correct);
+  if(r.streak>=MASTER)s*=.35;
+  if(r.bookmark)s+=6*Math.pow(.6,r.bm_correct);
+  return Math.round(s*10)/10}
+function category(r){if(!r||r.correct+r.wrong===0)return'new';if(r.streak>=MASTER)return'mastered';if(r.streak===0||r.wrong>r.correct)return'weak';return'learning'}
+const byScore=(a,b)=>score(b)-score(a);
+
+/* ================= selection ================= */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=()=>Math.max(1,+$('count').value||20);
+const take=(pick,has,n,l)=>{for(const r of l){if(n<=0)break;if(!has.has(r)){has.add(r);pick.push(r);n--}}};
+const generalRecs=()=>Object.values(W).filter(r=>r.src==='ielts');
+const mineRecs=()=>mine.map(k=>W[k]).filter(Boolean);
+function generalSet(n){const all=generalRecs(),g=c=>all.filter(r=>category(r)===c).sort(byScore);
+  const weak=g('weak'),learn=g('learning'),strong=g('mastered'),pick=[],has=new Set();
+  take(pick,has,Math.ceil(n*.1),all.filter(r=>r.bookmark).sort(byScore));
+  take(pick,has,Math.round(n*.5)-pick.length,weak);take(pick,has,Math.round(n*.3),learn);take(pick,has,n-pick.length,strong);
+  take(pick,has,n-pick.length,all.filter(r=>category(r)==='new'));take(pick,has,n-pick.length,[...weak,...learn,...strong]);
+  return shuffle(pick)}
+function mineSet(n){const o={weak:0,new:1,learning:2,mastered:3};
+  return mineRecs().sort((a,b)=>(b.bookmark-a.bookmark)||(o[category(a)]-o[category(b)])||byScore(a,b)).slice(0,n)}
+// Review: words practised at least once or bookmarked; 60% mine / 40% general; highest importance first
+function reviewSet(n){const ok=r=>r.correct+r.wrong>0||r.bookmark;
+  const m=mineRecs().filter(ok).sort(byScore),g=generalRecs().filter(ok).sort(byScore),pick=[],has=new Set();
+  take(pick,has,Math.round(n*.6),m);take(pick,has,n-pick.length,g);take(pick,has,n-pick.length,m);return pick}
+
+/* ================= backend ================= */
+const api=()=>window.pywebview.api;
+function load(st){W={};st.words.forEach(r=>{r.bookmark=!!r.bookmark;W[r.key]=r});mine=st.mine;
+  const s={ok:st.excel,missing:'Excel file not found · using backup',unreadable:'Excel file is open/locked · using backup',none:'No Excel file'};
+  $('fileStatus').textContent=s[st.excelStatus]||st.excel;renderStats()}
+function renderStats(){return;const c={weak:0,learning:0,mastered:0};
+  new Set([...generalRecs(),...mineRecs()]).forEach(r=>{const k=category(r);if(k in c)c[k]++});
+  $('stats').innerHTML=`<div><b>${c.weak}</b>Needs practice</div><div><b>${c.learning}</b>Learning</div><div><b>${c.mastered}</b>Mastered</div><div><b>${mine.length}</b>My words</div>`}
+
+/* ================= session ================= */
+const MSG={mine:'No words yet. Add words to column A of the <b>MyWords</b> sheet in your Excel file.',general:'No words available.',review:'Nothing to review yet.<br>Practise some words in <b>My words</b> or <b>General</b> first.'};
+async function start(m){
+  if(session)await endSession(false);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));
+  load(await api().state());
+  const list=(m==='mine'?mineSet:m==='general'?generalSet:reviewSet)(N());
+  if(!list.length)return showEmpty(MSG[m],m,false);
+  session={mode:m,n:N(),items:list.map(r=>({key:r.key})),i:0,results:[]};
+  $('game').hidden=false;$('empty').hidden=true;$('prev').hidden=$('next').hidden=false;render()}
+async function endSession(show=true){
+  const s=session;session=null;$('prev').hidden=$('next').hidden=true;
+  load(await api().commit(s.results));           // all updates are applied when the session ends
+  if(!show)return;
+  const short=new Set(s.items.map(x=>x.key)).size<s.n;
+  showEmpty((short?'<h2>All reviewed</h2>You went through every word available.<br>Go again with the updated priorities.':'<h2>Session complete</h2>Nice work.'),s.mode,true)}
+function showEmpty(html,m,again){$('game').hidden=true;$('empty').hidden=false;
+  $('empty').innerHTML=html+(again?`<button class="btn primary" id="againBtn">${m==='review'?'Review again':'Practice again'}</button>`:'');
+  if(again)$('againBtn').onclick=()=>start(m)}
+
+const item=()=>session.items[session.i], rec=()=>W[item().key];
+function render(){const it=item(),r=rec();
+  $('word').classList.remove('show');$('word').textContent=r.word;   // blur applies instantly
+  $('src').textContent=`${r.src==='mine'?'My word':'IELTS'} · ${session.i+1} / ${session.items.length}`;
+  $('star').classList.toggle('on',r.bookmark);$('star').textContent=r.bookmark?'★':'☆';
+  $('pbar').style.width=(session.i/session.items.length*100)+'%';
+  $('prev').disabled=session.i===0;
+  const inp=$('inp');inp.className='';inp.readOnly=false;$('res').innerHTML='';
+  if(it.typed===undefined){inp.value='';setTimeout(()=>speak(r.word),180)}
+  else{inp.value=it.fixed?r.word:'';showResult(it,false)}
+  inp.focus()}
+function showResult(it,fresh){const r=rec();$('word').classList.add('show');
+  if(it.ok){$('inp').className='ok';$('inp').readOnly=true;$('inp').value=it.typed;
+    $('res').innerHTML=`<div class="r ok-t">Correct${r.streak+1>=MASTER&&fresh?'':''}</div><div id="def"></div><div class="hint"><kbd>Enter</kbd> next</div>`}
+  else{const d=diffHtml(r.word,it.typed);$('inp').className=it.fixed?'ok':'bad';$('inp').readOnly=!!it.fixed;
+    $('res').innerHTML=`<div class="r bad-t">You wrote “${esc(it.typed)}”</div><div class="diff">${d.html}</div>
+      <div class="legend">${d.missed.length?`<span style="color:var(--miss)">missing: <b>${d.missed.join(', ')}</b></span>`:''}${d.subs.length?`<span style="color:var(--sub)">wrong letter: <b>${d.subs.join(', ')}</b></span>`:''}${d.extra.length?`<span style="color:var(--bad)">extra: <b>${d.extra.join(', ')}</b></span>`:''}</div>
+      <div id="def"></div><div class="hint">${it.fixed?'<kbd>Enter</kbd> next':'Type the correct spelling once to continue'}</div>`}
+  showDef(r.word)}
+async function showDef(w){const el=$('def');if(!el)return;el.innerHTML='';const d=await api().define(w);
+  if($('def')!==el||rec()?.word!==w)return;
+  if(d&&(d.def||d.ipa))el.outerHTML=`<div class="def" id="def"><b>${esc(w)}</b> <span class="pron">${d.ipa?'/'+esc(d.ipa)+'/':''}</span> <i>${esc(d.pos)}</i>${d.def?`<div>${esc(d.def)}</div>`:''}${d.ex?`<div class="ex">e.g. “${esc(d.ex)}”</div>`:''}</div>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// edit-distance alignment: shows the correct word with missing (green), wrong (amber) and extra (struck) letters
+function diffHtml(t,a){const T=t.toLowerCase(),A=a.toLowerCase(),n=T.length,m=A.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)D[i][0]=i;for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(T[i-1]===A[j-1]?0:1.5));
+  const out=[],missed=[],subs=[],extra=[];let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(T[i-1]===A[j-1]?0:1.5)){if(T[i-1]===A[j-1])out.push(esc(t[i-1]));else{out.push(`<span class="s">${esc(t[i-1])}</span>`);subs.push(`${a[j-1]}→${t[i-1]}`)}i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){out.push(`<span class="m">${esc(t[i-1])}</span>`);missed.push(t[i-1]);i--}
+    else{out.push(`<span class="x">${esc(a[j-1])}</span>`);extra.push(a[j-1]);j--}}
+  return{html:out.reverse().join(''),missed:missed.reverse(),subs:subs.reverse(),extra:extra.reverse()}}
+
+function submit(){if(!session)return;const it=item(),r=rec(),a=$('inp').value.trim();
+  if(it.typed!==undefined&&(it.ok||it.fixed))return go(1);
+  if(!a||/[\u0600-\u06FF]/.test(a))return;const ok=a.toLowerCase()===r.word.toLowerCase();
+  if(it.typed===undefined){it.typed=a;it.ok=ok;session.results.push({key:r.key,ok});api().save_pending(session.results);
+    if(!ok){session.items.push({key:r.key});speak(r.word,.7);$('inp').value=''}   // wrong words come back later in the session
+    showResult(it,true);return}
+  if(ok){it.fixed=true;showResult(it,false)}else{$('inp').value='';speak(r.word,.7)}}
+function go(d){if(!session)return;const j=session.i+d;if(j<0)return;if(j>=session.items.length)return endSession(true);session.i=j;render()}
+
+/* ================= speech ================= */
+let voices=[];
+const FEMALE=/zira|hazel|susan|linda|heera|catherine|eva|aria|jenny|libby|sonia|natasha|clara|emma|michelle|ava|female/i,
+      MALE=/david|mark|george|richard|ravi|james|sean|guy|ryan|thomas|christopher|eric|andrew|brian|male/i;
+const genderOf=v=>FEMALE.test(v.name)?'female':MALE.test(v.name)?'male':'any';
+function loadVoices(){const g=$('gender').value;
+  // only voices installed on this computer: speech never leaves the device
+  const local=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')&&v.localService&&!/online|natural/i.test(v.name));
+  voices=local.filter(v=>genderOf(v)===g||genderOf(v)==='any');if(!voices.length)voices=local;
+  $('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/Microsoft |Desktop| - English/g,'').trim()} (${v.lang.slice(3)})</option>`).join('');
+  let i=voices.findIndex(v=>v.name===settings.voice);$('voice').value=Math.max(0,i)}
+function speak(w,rate=.9){if(!w)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.voice=voices[$('voice').value]||null;u.lang='en-GB';u.rate=rate;speechSynthesis.speak(u)}
+
+/* ================= events ================= */
+$('inp').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();submit()}
+  else if(e.key===' '&&e.ctrlKey){e.preventDefault();speak(rec()?.word)}
+  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&(!$('inp').value||$('inp').readOnly)){e.preventDefault();go(e.key==='ArrowLeft'?-1:1)}});
+$('inp').addEventListener('input',()=>{$('warn').hidden=!/[\u0600-\u06FF]/.test($('inp').value)});
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('speak').onclick=()=>{speak(rec().word);$('inp').focus()};$('slow').onclick=()=>{speak(rec().word,.55);$('inp').focus()};
+$('star').onclick=()=>{const r=rec();r.bookmark=!r.bookmark;r.bm_correct=0;api().bookmark(r.key,r.bookmark);$('star').classList.toggle('on',r.bookmark);$('star').textContent=r.bookmark?'★':'☆';$('inp').focus()};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>start(t.dataset.m));
+$('count').onchange=()=>api().set_setting('count',$('count').value);
+const setTheme=t=>{document.documentElement.dataset.theme=t};
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(t);api().set_setting('theme',t)};
+$('gender').onchange=()=>{api().set_setting('gender',$('gender').value);settings.voice='';loadVoices();speak('Hello')};
+$('voice').onchange=()=>api().set_setting('voice',voices[$('voice').value]?.name||'');
+async function chooseExcel(){const st=await api().choose_excel();if(!st)return false;if(st.error){alert(st.error);return false}load(st);return true}
+$('aOpen').onclick=async()=>{if(await chooseExcel()&&!session)home()};
+$('aExport').onclick=()=>api().export_excel();
+
+function home(){$('game').hidden=true;$('empty').hidden=false;
+  $('empty').innerHTML='<h2>Ready when you are</h2>Choose <b>My words</b>, <b>General</b> or <b>Review</b>.<div class="hint"><kbd>Enter</kbd> check · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Ctrl</kbd>+<kbd>Space</kbd> replay</div>'}
+function welcome(){$('tabs').style.visibility='hidden';$('game').hidden=true;$('empty').hidden=false;
+  $('empty').innerHTML='<img class="hero" src="logo.png" alt=""><h2>Welcome to Ferrero</h2>Import the Excel file where you keep your words<br><span class="hint">Words go in column A of a sheet named <b>MyWords</b> (or the first sheet).</span><button class="btn primary" id="imp">Import Excel file</button><a class="hint" id="skip" style="cursor:pointer">Skip for now</a>';
+  $('imp').onclick=async()=>{if(await chooseExcel()){$('tabs').style.visibility='';home()}};
+  $('skip').onclick=()=>{$('tabs').style.visibility='';home()}}
+
+window.addEventListener('pywebviewready',async()=>{
+  const st=await api().state();settings=st.settings;load(st);
+  setTheme(settings.theme||'light');if(settings.count)$('count').value=settings.count;
+  if(settings.gender)$('gender').value=settings.gender;speechSynthesis.onvoiceschanged=loadVoices;loadVoices();
+  st.excelStatus==='none'?welcome():home()});
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+dict.db
+__pycache__/
+build/
+dist/
+*.spec
