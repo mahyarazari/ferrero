@@ -141,7 +141,7 @@ class Api:
 
     def bookmark(self, key, on):
         with db() as c:
-            c.execute("UPDATE words SET bookmark=?, bm_correct=0 WHERE key=?", (1 if on else 0, key))
+            c.execute("UPDATE words SET bookmark=? WHERE key=?", (1 if on else 0, key))
 
     def set_setting(self, k, v):
         set_meta(k, v)
@@ -225,6 +225,9 @@ class InstallerApi:
                 subprocess.run([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", ps],  # nosec B603 - fixed script
                                env=clean_env(FERRERO_EXE=TARGET, FERRERO_DIR=INSTALL_DIR), creationflags=0x08000000, check=True)
                 shutil.rmtree(os.path.join(PROGS, OLD_APP), ignore_errors=True)
+                ie4 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "ie4uinit.exe")
+                if os.path.exists(ie4):   # refresh Windows' icon cache so the new icon shows at once
+                    subprocess.run([ie4, "-show"], creationflags=0x08000000)  # nosec B603 - fixed system tool
             self._progress(100, "Done")
             self._window.evaluate_js("done()")
         except Exception as e:

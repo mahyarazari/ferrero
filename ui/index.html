@@ -34,6 +34,7 @@ header{display:flex;gap:4px;padding:5px;border-radius:16px}
 .card{flex:1;border-radius:28px;padding:28px 32px 24px;text-align:center;position:relative;min-height:430px}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
 .star{background:none;border:0;cursor:pointer;font-size:34px;line-height:1;color:var(--mut);transition:transform .15s,color .15s;padding:0}
+.topr{display:flex;align-items:center;gap:10px}.unrev{border:1px solid var(--line);background:var(--soft);color:var(--mut);border-radius:999px;font:500 12px "Segoe UI",sans-serif;padding:6px 12px;cursor:pointer}.unrev:hover{color:var(--bad);border-color:var(--bad)}
 .star:hover{transform:scale(1.12)}.star.on{color:var(--star)}
 .word{font:500 50px/1.2 Georgia,"Cambria",serif;margin:30px 0 24px;min-height:62px;filter:blur(18px);user-select:none}
 .word.show{filter:none;transition:filter .35s ease}
@@ -55,7 +56,10 @@ header{display:flex;gap:4px;padding:5px;border-radius:16px}
 .hint{font-size:12px;color:var(--mut);margin-top:6px}
 .prog{height:4px;background:var(--line);border-radius:3px;margin-top:20px;overflow:hidden}.prog div{height:100%;background:var(--acc);width:0;transition:width .4s}
 .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:380px;color:var(--mut);font-size:15px;line-height:1.7}
-.brand{display:flex;align-items:center;gap:10px;font:600 20px Georgia,serif;letter-spacing:.02em}.brand img{width:40px;height:40px;object-fit:contain}
+@font-face{font-family:FerreroScript;src:url(fonts/Pacifico-Regular.ttf) format("truetype")}
+.brand{display:flex;align-items:center;gap:8px}.brand img{width:46px;height:46px;object-fit:contain}
+.wordmark{font:32px/1.3 FerreroScript,"Segoe Script",cursive;color:#f7ebd3;-webkit-text-stroke:5px #6b3a22;paint-order:stroke fill;
+  text-shadow:0 3px 0 #4a2614,0 6px 10px rgba(74,38,20,.25);padding:0 6px}
 .hero{width:150px;height:150px;object-fit:contain}
 .warn{margin-top:8px;font-size:13px;color:var(--bad);font-weight:500}
 .pron{color:var(--mut);font-family:"Segoe UI",sans-serif}
@@ -71,7 +75,7 @@ kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <button class="theme" id="theme" title="Light / dark">◐</button>
 
-<div class="brand"><img src="goat.png" alt="">Ferrero</div>
+<div class="brand"><img src="goat.png" alt=""><span class="wordmark">Ferrero</span></div>
 <header class="glass" id="tabs">
   <button class="tab" data-m="mine">My words</button>
   <button class="tab" data-m="general">General · 1000</button>
@@ -83,7 +87,7 @@ kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5
   <button class="nav" id="prev" title="Previous (←)" hidden>‹</button>
   <main class="card glass">
     <div id="game" hidden>
-      <div class="top"><span id="src"></span><button class="star" id="star" title="Bookmark">☆</button></div>
+      <div class="top"><span id="src"></span><span class="topr"><button class="unrev" id="unrev" hidden>Remove from review</button><button class="star" id="star" title="Add to review">☆</button></span></div>
       <div class="word" id="word"></div>
       <div class="play">
         <button class="btn" id="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Listen</button>
@@ -105,51 +109,37 @@ kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5
 
 <script>
 const $=id=>document.getElementById(id);
-const MASTER=3;
-let W={}, mine=[], settings={};
-let session=null;   // {mode, items:[{key, typed, ok, fixed}], i, results:[]}
 
-/* ================= scoring ================= */
-// importance rises with mistakes and own words, falls 25% per correct answer;
-// once mastered (3+ correct in a row) it drops sharply. A bookmark adds a bonus that fades with each correct answer.
-function score(r){
-  let s=(8+r.wrong*4+(r.src==='mine'?2:0))*Math.pow(.75,r.correct);
-  if(r.streak>=MASTER)s*=.35;
-  if(r.bookmark)s+=6*Math.pow(.6,r.bm_correct);
-  return Math.round(s*10)/10}
-function category(r){if(!r||r.correct+r.wrong===0)return'new';if(r.streak>=MASTER)return'mastered';if(r.streak===0||r.wrong>r.correct)return'weak';return'learning'}
-const byScore=(a,b)=>score(b)-score(a);
-
-/* ================= selection ================= */
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= what to show =================
+   status of a word, from its history:
+     new   - never written
+     wrong - last attempt was wrong
+     done  - last attempt was correct -> leaves My words / General for good
+   Review = exactly the starred words. Only the user adds (★) or removes (Remove from review) them. */
+const status=r=>r.correct+r.wrong===0?'new':r.streak===0?'wrong':'done';
+const mistakesFirst=(a,b)=>b.wrong-a.wrong;
 const N=()=>Math.max(1,+$('count').value||20);
-const take=(pick,has,n,l)=>{for(const r of l){if(n<=0)break;if(!has.has(r)){has.add(r);pick.push(r);n--}}};
 const generalRecs=()=>Object.values(W).filter(r=>r.src==='ielts');
 const mineRecs=()=>mine.map(k=>W[k]).filter(Boolean);
-function generalSet(n){const all=generalRecs(),g=c=>all.filter(r=>category(r)===c).sort(byScore);
-  const weak=g('weak'),learn=g('learning'),strong=g('mastered'),pick=[],has=new Set();
-  take(pick,has,Math.ceil(n*.1),all.filter(r=>r.bookmark).sort(byScore));
-  take(pick,has,Math.round(n*.5)-pick.length,weak);take(pick,has,Math.round(n*.3),learn);take(pick,has,n-pick.length,strong);
-  take(pick,has,n-pick.length,all.filter(r=>category(r)==='new'));take(pick,has,n-pick.length,[...weak,...learn,...strong]);
-  return shuffle(pick)}
-function mineSet(n){const o={weak:0,new:1,learning:2,mastered:3};
-  return mineRecs().sort((a,b)=>(b.bookmark-a.bookmark)||(o[category(a)]-o[category(b)])||byScore(a,b)).slice(0,n)}
-// Review: words practised at least once or bookmarked; 60% mine / 40% general; highest importance first
-function reviewSet(n){const ok=r=>r.correct+r.wrong>0||r.bookmark;
-  const m=mineRecs().filter(ok).sort(byScore),g=generalRecs().filter(ok).sort(byScore),pick=[],has=new Set();
-  take(pick,has,Math.round(n*.6),m);take(pick,has,n-pick.length,g);take(pick,has,n-pick.length,m);return pick}
+// My words / General: words written wrong first (most mistakes first), then words never seen (in list order)
+function practiceSet(recs,n){
+  const wrong=recs.filter(r=>status(r)==='wrong').sort(mistakesFirst), fresh=recs.filter(r=>status(r)==='new');
+  return [...wrong,...fresh].slice(0,n)}
+const mineSet=n=>practiceSet(mineRecs(),n);
+const generalSet=n=>practiceSet(generalRecs(),n);
+// Review: starred words; last written wrong first, then most mistakes, then the rest
+function reviewSet(n){const all=new Set([...mineRecs(),...generalRecs()]);
+  return [...all].filter(r=>r.bookmark).sort((a,b)=>((status(a)==='wrong')?0:1)-((status(b)==='wrong')?0:1)||mistakesFirst(a,b)).slice(0,n)}
 
 /* ================= backend ================= */
 const api=()=>window.pywebview.api;
 function load(st){W={};st.words.forEach(r=>{r.bookmark=!!r.bookmark;W[r.key]=r});mine=st.mine;
   const s={ok:st.excel,missing:'Excel file not found · using backup',unreadable:'Excel file is open/locked · using backup',none:'No Excel file'};
   $('fileStatus').textContent=s[st.excelStatus]||st.excel;renderStats()}
-function renderStats(){return;const c={weak:0,learning:0,mastered:0};
-  new Set([...generalRecs(),...mineRecs()]).forEach(r=>{const k=category(r);if(k in c)c[k]++});
-  $('stats').innerHTML=`<div><b>${c.weak}</b>Needs practice</div><div><b>${c.learning}</b>Learning</div><div><b>${c.mastered}</b>Mastered</div><div><b>${mine.length}</b>My words</div>`}
+function renderStats(){}
 
 /* ================= session ================= */
-const MSG={mine:'No words yet. Add words to column A of the <b>MyWords</b> sheet in your Excel file.',general:'No words available.',review:'Nothing to review yet.<br>Practise some words in <b>My words</b> or <b>General</b> first.'};
+const MSG={mine:'<h2>All clear</h2>Every word in your Excel file has been written correctly.<br>Add new words to the <b>MyWords</b> sheet, or star words to keep them in <b>Review</b>.',general:'<h2>All clear</h2>You have written all 1000 general words correctly.',review:'<h2>Review is empty</h2>Tap ★ on any word in <b>My words</b> or <b>General</b> to add it here.'};
 async function start(m){
   if(session)await endSession(false);
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));
@@ -163,7 +153,9 @@ async function endSession(show=true){
   load(await api().commit(s.results));           // all updates are applied when the session ends
   if(!show)return;
   const short=new Set(s.items.map(x=>x.key)).size<s.n;
-  showEmpty((short?'<h2>All reviewed</h2>You went through every word available.<br>Go again with the updated priorities.':'<h2>Session complete</h2>Nice work.'),s.mode,true)}
+  const left=(s.mode==='mine'?mineSet:s.mode==='general'?generalSet:reviewSet)(1).length;
+  if(!left)return showEmpty(MSG[s.mode],s.mode,false);
+  showEmpty(short&&s.mode==='review'?'<h2>All reviewed</h2>You went through every starred word.<br>Go again whenever you like.':'<h2>Session complete</h2>'+(s.mode==='review'?'Nice work.':'Words you wrote correctly are cleared from this list.'),s.mode,true)}
 function showEmpty(html,m,again){$('game').hidden=true;$('empty').hidden=false;
   $('empty').innerHTML=html+(again?`<button class="btn primary" id="againBtn">${m==='review'?'Review again':'Practice again'}</button>`:'');
   if(again)$('againBtn').onclick=()=>start(m)}
@@ -172,7 +164,7 @@ const item=()=>session.items[session.i], rec=()=>W[item().key];
 function render(){const it=item(),r=rec();
   $('word').classList.remove('show');$('word').textContent=r.word;   // blur applies instantly
   $('src').textContent=`${r.src==='mine'?'My word':'IELTS'} · ${session.i+1} / ${session.items.length}`;
-  $('star').classList.toggle('on',r.bookmark);$('star').textContent=r.bookmark?'★':'☆';
+  paintStar(r);
   $('pbar').style.width=(session.i/session.items.length*100)+'%';
   $('prev').disabled=session.i===0;
   const inp=$('inp');inp.className='';inp.readOnly=false;$('res').innerHTML='';
@@ -181,7 +173,7 @@ function render(){const it=item(),r=rec();
   inp.focus()}
 function showResult(it,fresh){const r=rec();$('word').classList.add('show');
   if(it.ok){$('inp').className='ok';$('inp').readOnly=true;$('inp').value=it.typed;
-    $('res').innerHTML=`<div class="r ok-t">Correct${r.streak+1>=MASTER&&fresh?'':''}</div><div id="def"></div><div class="hint"><kbd>Enter</kbd> next</div>`}
+    $('res').innerHTML=`<div class="r ok-t">Correct</div><div id="def"></div><div class="hint"><kbd>Enter</kbd> next</div>`}
   else{const d=diffHtml(r.word,it.typed);$('inp').className=it.fixed?'ok':'bad';$('inp').readOnly=!!it.fixed;
     $('res').innerHTML=`<div class="r bad-t">You wrote “${esc(it.typed)}”</div><div class="diff">${d.html}</div>
       <div class="legend">${d.missed.length?`<span style="color:var(--miss)">missing: <b>${d.missed.join(', ')}</b></span>`:''}${d.subs.length?`<span style="color:var(--sub)">wrong letter: <b>${d.subs.join(', ')}</b></span>`:''}${d.extra.length?`<span style="color:var(--bad)">extra: <b>${d.extra.join(', ')}</b></span>`:''}</div>
@@ -233,7 +225,11 @@ $('inp').addEventListener('keydown',e=>{
 $('inp').addEventListener('input',()=>{$('warn').hidden=!/[\u0600-\u06FF]/.test($('inp').value)});
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('speak').onclick=()=>{speak(rec().word);$('inp').focus()};$('slow').onclick=()=>{speak(rec().word,.55);$('inp').focus()};
-$('star').onclick=()=>{const r=rec();r.bookmark=!r.bookmark;r.bm_correct=0;api().bookmark(r.key,r.bookmark);$('star').classList.toggle('on',r.bookmark);$('star').textContent=r.bookmark?'★':'☆';$('inp').focus()};
+function setReview(on){const r=rec();r.bookmark=on;api().bookmark(r.key,on);paintStar(r);$('inp').focus()}
+function paintStar(r){$('star').classList.toggle('on',r.bookmark);$('star').textContent=r.bookmark?'★':'☆';$('star').title=r.bookmark?'In review':'Add to review';
+  $('unrev').hidden=!(session&&session.mode==='review');$('unrev').textContent=r.bookmark?'Remove from review':'Removed · undo'}
+$('star').onclick=()=>setReview(!rec().bookmark);
+$('unrev').onclick=()=>setReview(!rec().bookmark);
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>start(t.dataset.m));
 $('count').onchange=()=>api().set_setting('count',$('count').value);
 const setTheme=t=>{document.documentElement.dataset.theme=t};
@@ -247,7 +243,7 @@ $('aExport').onclick=()=>api().export_excel();
 function home(){$('game').hidden=true;$('empty').hidden=false;
   $('empty').innerHTML='<h2>Ready when you are</h2>Choose <b>My words</b>, <b>General</b> or <b>Review</b>.<div class="hint"><kbd>Enter</kbd> check · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Ctrl</kbd>+<kbd>Space</kbd> replay</div>'}
 function welcome(){$('tabs').style.visibility='hidden';$('game').hidden=true;$('empty').hidden=false;
-  $('empty').innerHTML='<img class="hero" src="logo.png" alt=""><h2>Welcome to Ferrero</h2>Import the Excel file where you keep your words<br><span class="hint">Words go in column A of a sheet named <b>MyWords</b> (or the first sheet).</span><button class="btn primary" id="imp">Import Excel file</button><a class="hint" id="skip" style="cursor:pointer">Skip for now</a>';
+  $('empty').innerHTML='<img class="hero" src="logo.png" alt=""><h2>Welcome to <span class="wordmark">Ferrero</span></h2>Import the Excel file where you keep your words<br><span class="hint">Words go in column A of a sheet named <b>MyWords</b> (or the first sheet).</span><button class="btn primary" id="imp">Import Excel file</button><a class="hint" id="skip" style="cursor:pointer">Skip for now</a>';
   $('imp').onclick=async()=>{if(await chooseExcel()){$('tabs').style.visibility='';home()}};
   $('skip').onclick=()=>{$('tabs').style.visibility='';home()}}
 
