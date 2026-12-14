@@ -26,7 +26,7 @@ class MainActivity : Activity() {
         speech = Speech(this) { runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onVoicesReady&&onVoicesReady()", null) } }
 
         // UI files are served from the APK only, under a fixed https origin; every other request is refused.
-        val loader = WebViewAssetLoader.Builder().addPathHandler("/ui/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true
@@ -51,7 +51,7 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(Bridge(store, speech, this), "Ferrero")
         setContentView(web)
         applyBars(store.getMeta("theme") == "dark")
-        web.loadUrl("https://$HOST/ui/index.html")
+        web.loadUrl("https://$HOST/assets/ui/index.html")
     }
 
     /** Status / navigation bar colours follow the app theme (cream or navy). */
