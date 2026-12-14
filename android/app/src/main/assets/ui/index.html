@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Ferrero</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+:root{ /* light: pistachio · cream · pastel */
+  --bg:#f5efdf;--fg:#2e3a27;--mut:#6f7a63;--line:rgba(94,124,64,.28);--glass:rgba(255,252,242,.78);--soft:#ffffffb0;--soft2:#fff;--field:#fffdf6;
+  --acc:#8fbf5a;--accSoft:rgba(143,191,90,.28);--ok:#4f9a35;--bad:#d4576e;--miss:#3f8f2a;--missBg:rgba(143,191,90,.3);--sub:#c98a1d;
+  --star:#f2b632;--b1:#c8e3a4;--b2:#f6d3bf;--b3:#e0efc8;--shadow:0 18px 44px rgba(96,120,60,.18)}
+[data-theme=dark]{ /* dark: deep navy · violet · indigo, same layout of colour as light */
+  --bg:#0d1226;--fg:#eceefe;--mut:#9aa0c7;--line:rgba(167,139,250,.28);--glass:rgba(24,29,58,.8);--soft:rgba(255,255,255,.06);--soft2:rgba(255,255,255,.12);--field:#121834;
+  --acc:#a78bfa;--accSoft:rgba(167,139,250,.24);--ok:#6ee7b7;--bad:#fb7185;--miss:#6ee7b7;--missBg:rgba(110,231,183,.18);--sub:#fbbf24;
+  --star:#fcd34d;--b1:#3b2f8f;--b2:#1e3a8a;--b3:#5b21b6;--shadow:0 18px 44px rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,Roboto,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 16px;overflow-x:hidden;transition:background .4s,color .4s}
+.blob{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.75;transition:background .4s}
+.b1{width:520px;height:520px;background:var(--b1);top:-160px;left:-140px}.b2{width:460px;height:460px;background:var(--b2);bottom:-170px;right:-110px}.b3{width:360px;height:360px;background:var(--b3);top:45%;left:58%}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:var(--shadow)}
+button{font-family:inherit}
+.theme{position:fixed;top:16px;right:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--fg);cursor:pointer;font-size:16px}
+header{display:flex;gap:4px;padding:5px;border-radius:16px}
+.tab{background:none;border:0;color:var(--mut);font:500 14px "Segoe UI",sans-serif;padding:9px 18px;border-radius:11px;cursor:pointer;transition:.2s}
+.tab:hover{color:var(--fg)}.tab.on{background:var(--accSoft);color:var(--fg)}
+.row{display:flex;align-items:center;gap:22px;font-size:12px;color:var(--mut)}
+.stats{display:flex;gap:22px}.stats b{display:block;font:600 19px "Segoe UI",sans-serif;color:var(--fg)}
+.count{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:12px}
+.count input{width:64px;padding:6px 8px;font:500 14px "Segoe UI",sans-serif;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--fg);outline:none}
+.stage{display:flex;align-items:center;gap:14px;width:min(700px,100%)}
+.nav{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--fg);font-size:18px;cursor:pointer;transition:.2s}
+.nav:hover:not(:disabled){background:var(--accSoft)}.nav:disabled{opacity:.3;cursor:default}
+.card{flex:1;border-radius:28px;padding:28px 32px 24px;text-align:center;position:relative;min-height:430px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+.star{background:none;border:0;cursor:pointer;font-size:34px;line-height:1;color:var(--mut);transition:transform .15s,color .15s;padding:0}
+.topr{display:flex;align-items:center;gap:10px}.unrev{border:1px solid var(--line);background:var(--soft);color:var(--mut);border-radius:999px;font:500 12px "Segoe UI",sans-serif;padding:6px 12px;cursor:pointer}.unrev:hover{color:var(--bad);border-color:var(--bad)}
+.star:hover{transform:scale(1.12)}.star.on{color:var(--star)}
+.word{font:500 50px/1.2 Georgia,"Cambria",serif;margin:30px 0 24px;min-height:62px;filter:blur(18px);user-select:none}
+.word.show{filter:none;transition:filter .35s ease}
+.play{display:flex;justify-content:center;gap:10px}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;cursor:pointer;font:500 13px "Segoe UI",sans-serif;padding:10px 18px;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{background:var(--accSoft)}.btn.primary{background:var(--acc);border-color:transparent;color:#1f2a17}
+.btn svg{width:16px;height:16px}
+#inp{width:100%;margin-top:26px;padding:15px 18px;font:400 22px "Segoe UI",sans-serif;text-align:center;letter-spacing:.03em;border-radius:16px;border:1.5px solid var(--line);background:var(--field);color:var(--fg);outline:none;transition:.2s}
+#inp:focus{border-color:var(--acc)}#inp.ok{border-color:var(--ok)}#inp.bad{border-color:var(--bad)}#inp::placeholder{color:var(--mut)}
+.res{margin-top:16px;font-size:14px;color:var(--mut);min-height:40px}
+.r{font-weight:600;font-size:15px;margin-bottom:6px}.ok-t{color:var(--ok)}.bad-t{color:var(--bad)}
+.diff{font:500 24px ui-monospace,Consolas,monospace;letter-spacing:2px;color:var(--fg);margin:4px 0}
+.diff .m{color:var(--miss);background:var(--missBg);border-radius:4px;text-decoration:underline;text-underline-offset:4px}
+.diff .s{color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.diff .x{color:var(--bad);text-decoration:line-through;opacity:.8}
+.legend{font-size:12px}.legend span{margin:0 6px}
+.def{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left;font-size:14px;line-height:1.6;color:var(--fg)}
+.def i{color:var(--mut);font-size:12px}.def .ex{color:var(--mut);margin-top:4px}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.prog{height:4px;background:var(--line);border-radius:3px;margin-top:20px;overflow:hidden}.prog div{height:100%;background:var(--acc);width:0;transition:width .4s}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:380px;color:var(--mut);font-size:15px;line-height:1.7}
+@font-face{font-family:FerreroScript;src:url(fonts/Pacifico-Regular.ttf) format("truetype")}
+.corner{position:fixed;left:18px;bottom:14px;width:110px;height:110px;object-fit:contain;z-index:0;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(74,38,20,.18))}
+.brand{display:flex;align-items:center;gap:8px}.brand img{width:46px;height:46px;object-fit:contain}
+.wordmark{font:32px/1.3 FerreroScript,"Segoe Script",cursive;color:#f7ebd3;-webkit-text-stroke:5px #6b3a22;paint-order:stroke fill;
+  text-shadow:0 3px 0 #4a2614,0 6px 10px rgba(74,38,20,.25);padding:0 6px}
+.hero{width:150px;height:150px;object-fit:contain}
+.warn{margin-top:8px;font-size:13px;color:var(--bad);font-weight:500}
+.pron{color:var(--mut);font-family:"Segoe UI",sans-serif}
+.empty h2{font:500 30px Georgia,"Cambria",serif;color:var(--fg)}
+footer{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--mut)}
+footer a{color:var(--mut);cursor:pointer}footer a:hover{color:var(--fg)}
+select{background:transparent;color:var(--mut);border:0;font:12px "Segoe UI",sans-serif;max-width:190px;cursor:pointer}select option{background:var(--bg);color:var(--fg)}
+kbd{font:11px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+[hidden]{display:none!important}
+/* ---------- Android / touch ---------- */
+html,body{-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;justify-content:flex-start;gap:16px;padding:calc(env(safe-area-inset-top) + 18px) 12px calc(env(safe-area-inset-bottom) + 18px)}
+button,.tab,.nav,.btn{touch-action:manipulation}
+.theme{top:calc(env(safe-area-inset-top) + 14px);width:42px;height:42px}
+.tab{padding:11px 20px;font-size:15px}
+.check{display:flex;justify-content:center;margin-top:14px}
+.check .btn{padding:12px 34px;font-size:15px}
+.card{min-height:0}
+@media (max-width:620px){
+  .b1{width:320px;height:320px}.b2{width:300px;height:300px}.b3{width:220px;height:220px}
+  header{margin-top:46px}
+  .stage{flex-wrap:wrap;justify-content:center;gap:12px}
+  .card{order:1;flex:1 1 100%;padding:20px 18px 18px;border-radius:24px}
+  .nav{order:2;width:52px;height:52px;font-size:22px}
+  .word{font-size:clamp(30px,10vw,44px);margin:22px 0 18px;overflow-wrap:anywhere}
+  #inp{font-size:20px;padding:14px}
+  .diff{font-size:20px;letter-spacing:1px;overflow-wrap:anywhere}
+  .corner{width:64px;height:64px;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);opacity:.85}
+  .empty{min-height:300px;padding:0 6px}
+  footer{flex-wrap:wrap;justify-content:center;padding-bottom:70px}
+}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<button class="theme" id="theme" title="Light / dark" aria-label="Light or dark theme">◐</button>
+
+<img class="corner" src="logo.png" alt="Ferrero">
+<header class="glass" id="tabs">
+  <button class="tab" data-m="general">General · 2000</button>
+  <button class="tab" data-m="review">Review</button>
+</header>
+<div class="row"><label class="count glass">Words <input id="count" type="number" inputmode="numeric" min="1" max="500" value="20"></label></div>
+
+<div class="stage">
+  <button class="nav" id="prev" title="Previous" aria-label="Previous" hidden>‹</button>
+  <main class="card glass">
+    <form id="game" hidden autocomplete="off">
+      <div class="top"><span id="src"></span><span class="topr"><button type="button" class="unrev" id="unrev" hidden>Remove from review</button><button type="button" class="star" id="star" title="Add to review" aria-label="Add to review">☆</button></span></div>
+      <div class="word" id="word"></div>
+      <div class="play">
+        <button type="button" class="btn" id="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Listen</button>
+        <button type="button" class="btn" id="slow">Slow</button>
+      </div>
+      <input id="inp" lang="en" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type what you hear">
+      <div class="warn" id="warn" hidden>Your keyboard is in Persian — switch it to English.</div>
+      <div class="check"><button type="submit" class="btn primary" id="go">Check</button></div>
+      <div class="res" id="res"></div>
+      <div class="prog"><div id="pbar"></div></div>
+    </form>
+    <div class="empty" id="empty"></div>
+  </main>
+  <button class="nav" id="next" title="Next" aria-label="Next" hidden>›</button>
+</div>
+
+<footer>
+  <a id="aExport">Export progress</a> · <select id="gender" title="Voice"><option value="female">Female voice</option><option value="male">Male voice</option></select> <select id="voice" title="Voice"></select>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let W={}, bank=[], settings={};
+let session=null;   // {mode, items:[{key, typed, ok, fixed}], i, results:[]}
+
+/* ================= what to show =================
+   status of a word, from its history:
+     new   - never written
+     wrong - last attempt was wrong
+     done  - last attempt was correct -> leaves General for good
+   Review = exactly the starred words. Only the user adds (★) or removes (Remove from review) them. */
+const status=r=>r.correct+r.wrong===0?'new':r.streak===0?'wrong':'done';
+const mistakesFirst=(a,b)=>b.wrong-a.wrong;
+const N=()=>Math.min(500,Math.max(1,+$('count').value||20));
+const generalRecs=()=>bank.map(k=>W[k]).filter(r=>r&&r.src==='ielts');   // list order = priority
+// General: words written wrong first (most mistakes first), then words never seen (in list order)
+function practiceSet(recs,n){
+  const wrong=recs.filter(r=>status(r)==='wrong').sort(mistakesFirst), fresh=recs.filter(r=>status(r)==='new');
+  return [...wrong,...fresh].slice(0,n)}
+const generalSet=n=>practiceSet(generalRecs(),n);
+// Review: starred words stay until the user removes them (even when written correctly).
+// Order: last written wrong (most mistakes first) -> never written -> the rest (most mistakes first)
+function reviewSet(n){const rank={wrong:0,new:1,done:2};
+  return generalRecs().filter(r=>r.bookmark).sort((a,b)=>rank[status(a)]-rank[status(b)]||mistakesFirst(a,b)).slice(0,n)}
+const setOf=m=>m==='general'?generalSet:reviewSet;
+
+/* ================= backend (Kotlin bridge, same API as the desktop app) ================= */
+const B=window.Ferrero;
+const J=s=>JSON.parse(s);
+const API={state:async()=>J(B.state()),commit:async r=>J(B.commit(JSON.stringify(r))),save_pending:async r=>B.save_pending(JSON.stringify(r)),
+  bookmark:async(k,on)=>B.bookmark(k,!!on),set_setting:async(k,v)=>B.set_setting(k,String(v)),define:async w=>J(B.define(w)),export_progress:async()=>B.export_progress()};
+const api=()=>API;
+function load(st){W={};st.words.forEach(r=>{r.bookmark=!!r.bookmark;W[r.key]=r});bank=st.bank}
+
+/* ================= session ================= */
+const MSG={general:'<h2>All clear</h2><div>You have written all 2000 general words correctly.</div>',review:'<h2>Review is empty</h2><div>Tap ★ on any word in <b>General</b> to add it here.</div>'};
+async function start(m){
+  if(session)await endSession(false);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));
+  load(await api().state());
+  const list=setOf(m)(N());
+  if(!list.length)return showEmpty(MSG[m],m,false);
+  session={mode:m,n:N(),items:list.map(r=>({key:r.key})),i:0,results:[]};
+  $('game').hidden=false;$('empty').hidden=true;$('prev').hidden=$('next').hidden=false;render()}
+async function endSession(show=true){
+  const s=session;session=null;$('prev').hidden=$('next').hidden=true;
+  load(await api().commit(s.results));           // all updates are applied when the session ends
+  if(!show)return;
+  const short=new Set(s.items.map(x=>x.key)).size<s.n;
+  if(!setOf(s.mode)(1).length)return showEmpty(MSG[s.mode],s.mode,false);
+  showEmpty(short&&s.mode==='review'?'<h2>All reviewed</h2><div>You went through every starred word.<br>Go again whenever you like.</div>':'<h2>Session complete</h2><div>'+(s.mode==='review'?'Nice work.':'Words you wrote correctly are cleared from this list.')+'</div>',s.mode,true)}
+function showEmpty(html,m,again){$('game').hidden=true;$('empty').hidden=false;$('inp').blur();
+  $('empty').innerHTML=html+(again?`<button class="btn primary" id="againBtn">${m==='review'?'Review again':'Practice again'}</button>`:'');
+  if(again)$('againBtn').onclick=()=>start(m)}
+
+const item=()=>session.items[session.i], rec=()=>W[item().key];
+function render(){const it=item(),r=rec();
+  $('word').classList.remove('show');$('word').textContent=r.word;   // blur applies instantly
+  $('src').textContent=`IELTS · ${session.i+1} / ${session.items.length}`;
+  paintStar(r);
+  $('pbar').style.width=(session.i/session.items.length*100)+'%';
+  $('prev').disabled=session.i===0;
+  const inp=$('inp');inp.className='';inp.readOnly=false;$('res').innerHTML='';$('go').textContent='Check';
+  if(it.typed===undefined){inp.value='';setTimeout(()=>speak(r.word),180)}
+  else{inp.value=it.fixed?r.word:'';showResult(it,false)}
+  inp.focus()}
+function showResult(it,fresh){const r=rec();$('word').classList.add('show');
+  if(it.ok){$('inp').className='ok';$('inp').readOnly=true;$('inp').value=it.typed;$('go').textContent='Next';
+    $('res').innerHTML=`<div class="r ok-t">Correct</div><div id="def"></div>`}
+  else{const d=diffHtml(r.word,it.typed);$('inp').className=it.fixed?'ok':'bad';$('inp').readOnly=!!it.fixed;$('go').textContent=it.fixed?'Next':'Check';
+    $('res').innerHTML=`<div class="r bad-t">You wrote “${esc(it.typed)}”</div><div class="diff">${d.html}</div>
+      <div class="legend">${d.missed.length?`<span style="color:var(--miss)">missing: <b>${esc(d.missed.join(', '))}</b></span>`:''}${d.subs.length?`<span style="color:var(--sub)">wrong letter: <b>${esc(d.subs.join(', '))}</b></span>`:''}${d.extra.length?`<span style="color:var(--bad)">extra: <b>${esc(d.extra.join(', '))}</b></span>`:''}</div>
+      <div id="def"></div><div class="hint">${it.fixed?'':'Type the correct spelling once to continue'}</div>`}
+  showDef(r.word)}
+async function showDef(w){const el=$('def');if(!el)return;el.innerHTML='';const d=await api().define(w);
+  if($('def')!==el||rec()?.word!==w)return;
+  if(d&&(d.def||d.ipa))el.outerHTML=`<div class="def" id="def"><b>${esc(w)}</b> <span class="pron">${d.ipa?'/'+esc(d.ipa)+'/':''}</span> <i>${esc(d.pos)}</i>${d.def?`<div>${esc(d.def)}</div>`:''}${d.ex?`<div class="ex">e.g. “${esc(d.ex)}”</div>`:''}</div>`}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// edit-distance alignment: shows the correct word with missing (green), wrong (amber) and extra (struck) letters
+function diffHtml(t,a){const T=t.toLowerCase(),A=a.toLowerCase(),n=T.length,m=A.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)D[i][0]=i;for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(T[i-1]===A[j-1]?0:1.5));
+  const out=[],missed=[],subs=[],extra=[];let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(T[i-1]===A[j-1]?0:1.5)){if(T[i-1]===A[j-1])out.push(esc(t[i-1]));else{out.push(`<span class="s">${esc(t[i-1])}</span>`);subs.push(`${a[j-1]}→${t[i-1]}`)}i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){out.push(`<span class="m">${esc(t[i-1])}</span>`);missed.push(t[i-1]);i--}
+    else{out.push(`<span class="x">${esc(a[j-1])}</span>`);extra.push(a[j-1]);j--}}
+  return{html:out.reverse().join(''),missed:missed.reverse(),subs:subs.reverse(),extra:extra.reverse()}}
+
+function submit(){if(!session)return;const it=item(),r=rec(),a=$('inp').value.trim().slice(0,64);
+  if(it.typed!==undefined&&(it.ok||it.fixed))return go(1);
+  if(!a||/[\u0600-\u06FF]/.test(a))return;const ok=a.toLowerCase()===r.word.toLowerCase();
+  if(it.typed===undefined){it.typed=a;it.ok=ok;session.results.push({key:r.key,ok});api().save_pending(session.results);
+    if(!ok){session.items.push({key:r.key});speak(r.word,.7);$('inp').value=''}   // wrong words come back later in the session
+    showResult(it,true);$('inp').focus();return}
+  if(ok){it.fixed=true;showResult(it,false)}else{$('inp').value='';speak(r.word,.7)}$('inp').focus()}
+function go(d){if(!session)return;const j=session.i+d;if(j<0)return;if(j>=session.items.length)return endSession(true);session.i=j;render()}
+
+/* ================= speech (Android voices installed on the phone only) ================= */
+let voices=[];
+function loadVoices(){voices=J(B.voices($('gender').value));
+  $('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name.replace(/^en-|-local$|-x-/g,' ').trim())}${v.lang?' ('+esc(v.lang)+')':''}</option>`).join('');
+  const i=voices.findIndex(v=>v.name===settings.voice);$('voice').value=Math.max(0,i)}
+window.onVoicesReady=loadVoices;
+function speak(w,rate=.9){if(!w)return;B.speak(w,rate,voices[$('voice').value]?.name||'')}
+
+/* ================= events ================= */
+$('game').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('inp').addEventListener('keydown',e=>{
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&(!$('inp').value||$('inp').readOnly)){e.preventDefault();go(e.key==='ArrowLeft'?-1:1)}});
+$('inp').addEventListener('input',()=>{$('warn').hidden=!/[\u0600-\u06FF]/.test($('inp').value)});
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('speak').onclick=()=>{speak(rec().word);$('inp').focus()};$('slow').onclick=()=>{speak(rec().word,.55);$('inp').focus()};
+function setReview(on){const r=rec();r.bookmark=on;api().bookmark(r.key,on);paintStar(r);$('inp').focus()}
+function paintStar(r){$('star').classList.toggle('on',r.bookmark);$('star').textContent=r.bookmark?'★':'☆';$('star').title=r.bookmark?'In review':'Add to review';
+  $('unrev').hidden=!(session&&session.mode==='review');$('unrev').textContent=r.bookmark?'Remove from review':'Removed · undo'}
+$('star').onclick=()=>setReview(!rec().bookmark);
+$('unrev').onclick=()=>setReview(!rec().bookmark);
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>start(t.dataset.m));
+$('count').onchange=()=>{$('count').value=N();api().set_setting('count',$('count').value)};
+const setTheme=t=>{document.documentElement.dataset.theme=t};
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(t);api().set_setting('theme',t)};
+$('gender').onchange=()=>{api().set_setting('gender',$('gender').value);settings.voice='';loadVoices();speak('Hello')};
+$('voice').onchange=()=>{settings.voice=voices[$('voice').value]?.name||'';api().set_setting('voice',settings.voice)};
+$('aExport').onclick=()=>api().export_progress();
+// Android back button: leave the session (answers are saved) instead of closing the app
+window.onBack=()=>{if(session){endSession(true);return true}return false};
+
+function home(){$('game').hidden=true;$('empty').hidden=false;
+  $('empty').innerHTML='<img class="hero" src="logo.png" alt=""><h2>Ready when you are</h2><div>Choose <b>General</b> or <b>Review</b>.</div><div class="hint">Listen · type · tap <b>Check</b></div>'}
+
+(async()=>{
+  const st=await api().state();settings=st.settings;load(st);
+  setTheme(settings.theme||'light');if(settings.count)$('count').value=settings.count;
+  if(settings.gender)$('gender').value=settings.gender;loadVoices();home()})();
+</script>
+</body>
+</html>

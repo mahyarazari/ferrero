@@ -1,0 +1,33 @@
+name: Android APK
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build offline dictionary
+        run: |
+          pip install nltk
+          python -c "import nltk; [nltk.download(p, download_dir='nltk_data') for p in ('wordnet','cmudict')]"
+          python tools/build_dict.py nltk_data
+          mv tools/dict.db app/src/main/assets/dict.db
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ferrero-apk
+          path: android/app/build/outputs/apk/release/*.apk
